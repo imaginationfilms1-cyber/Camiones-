@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Viajes - Camión 26ft</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f9; }
+    h2 { color: #333; }
+    label { display:block; margin-top: 10px; }
+    input { width: 180px; padding: 5px; }
+    button { margin-top: 15px; padding: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+    .resultado { margin-top: 20px; padding: 15px; background: #fff; border: 1px solid #ccc; }
+    .positivo { color: green; font-weight: bold; }
+    .negativo { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<h2>Calculadora de Rentabilidad de Viajes 🚛</h2>
+
+<!-- Campos de Códigos Postales -->
+<label>Código Postal de Salida: <input type="text" id="fromZip" placeholder="ej: 19104"></label>
+<label>Código Postal de Llegada: <input type="text" id="toZip" placeholder="ej: 10001"></label>
+<button onclick="obtenerRuta()">Obtener Ruta y Peajes (requiere API)</button>
+
+<hr>
+
+<!-- Cálculo basado en precio por milla -->
+<label>Precio por Milla ($): <input type="number" id="precioMilla"></label>
+<label>Millas (totales): <input type="number" id="millas"></label>
+<label>MPG (millas por galón): <input type="number" id="mpg" value="8"></label>
+<label>Precio Gasolina ($/galón): <input type="number" id="precioGas" value="4"></label>
+<label>Comisión (%): <input type="number" id="comision" value="6"></label>
+<label>Pago Conductor ($): <input type="number" id="pagoConductor" value="0"></label>
+<label>Peajes ($): <input type="number" id="peajes" value="0"></label>
+<label>Mantenimiento ($/milla): <input type="number" id="mantenimiento" value="0.15"></label>
+<label>Costos Fijos Prorrateados ($): <input type="number" id="costosFijos" value="0"></label>
+<label>Otros ($): <input type="number" id="otros" value="0"></label>
+
+<button onclick="calcular()">Calcular</button>
+
+<div class="resultado" id="resultado"></div>
+
+<script>
+function calcular() {
+  const millas = parseFloat(document.getElementById("millas").value) || 0;
+  const precioMilla = parseFloat(document.getElementById("precioMilla").value) || 0;
+
+  // Ingreso = precio por milla * millas
+  const ingreso = millas * precioMilla;
+
+  const mpg = parseFloat(document.getElementById("mpg").value) || 1;
+  const precioGas = parseFloat(document.getElementById("precioGas").value) || 0;
+  const comisionPct = parseFloat(document.getElementById("comision").value) / 100 || 0;
+  const pagoConductor = parseFloat(document.getElementById("pagoConductor").value) || 0;
+  const peajes = parseFloat(document.getElementById("peajes").value) || 0;
+  const mantenimiento = parseFloat(document.getElementById("mantenimiento").value) || 0;
+  const costosFijos = parseFloat(document.getElementById("costosFijos").value) || 0;
+  const otros = parseFloat(document.getElementById("otros").value) || 0;
+
+  const galones = millas / mpg;
+  const costoCombustible = galones * precioGas;
+  const comision$ = ingreso * comisionPct;
+  const costoMantenimiento = millas * mantenimiento;
+
+  const costosTotales = costoCombustible + comision$ + pagoConductor + peajes + costoMantenimiento + costosFijos + otros;
+  const beneficio = ingreso - costosTotales;
+  const margen = ingreso > 0 ? (beneficio / ingreso) * 100 : 0;
+
+  let decisionClass = beneficio > 0 && margen >= 20 ? "positivo" : "negativo";
+  let decisionTexto = beneficio > 0 && margen >= 20 ? "✅ Conviene hacer el viaje" : "❌ No conviene (margen muy bajo)";
+
+  document.getElementById("resultado").innerHTML = `
+    <b>Resultados del Viaje:</b><br><br>
+    Ingreso por millas: $${ingreso.toFixed(2)}<br><br>
+    <u>Gastos Aproximados:</u><br>
+    Combustible (${galones.toFixed(2)} gal): $${costoCombustible.toFixed(2)}<br>
+    Comisión: $${comision$.toFixed(2)}<br>
+    Pago Conductor: $${pagoConductor.toFixed(2)}<br>
+    Peajes: $${peajes.toFixed(2)}<br>
+    Mantenimiento: $${costoMantenimiento.toFixed(2)}<br>
+    Costos Fijos: $${costosFijos.toFixed(2)}<br>
+    Otros: $${otros.toFixed(2)}<br><br>
+    <b>Total Gastos: $${costosTotales.toFixed(2)}</b><br>
+    <b>Beneficio Neto: $${beneficio.toFixed(2)}</b><br>
+    Margen: ${margen.toFixed(1)}%<br><br>
+    <span class='${decisionClass}'>${decisionTexto}</span>
+  `;
+}
+
+// Estructura para obtener ruta (distancia/peajes) con APIs externas
+async function obtenerRuta() {
+  const fromZip = document.getElementById("fromZip").value;
+  const toZip = document.getElementById("toZip").value;
+
+  alert("Esta función necesita integrar una API (Google Maps + TollGuru) con tu API Key. Aquí se calculará la distancia y peajes automáticamente.");
+}
+</script>
+
+</body>
+</html>
