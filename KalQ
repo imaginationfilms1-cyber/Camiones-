@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#002868">
+    <title>Calculadora Camioneros</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #002868, #BF0A30);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            font-size: 1.6em;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+        
+        .section-title {
+            margin: 25px 0 15px 0;
+            font-size: 1.2em;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding-bottom: 8px;
+        }
+        
+        .slider-group {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            backdrop-filter: blur(10px);
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .value-display {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 40px;
+            -webkit-appearance: none;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 26px;
+            height: 26px;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .quick-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px 8px;
+            border-radius: 10px;
+            font-size: 0.85em;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+        }
+        
+        .quick-btn:active {
+            background: rgba(255,255,255,0.3);
+            transform: scale(0.98);
+        }
+        
+        .result {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .good { background: rgba(46, 125, 50, 0.8); }
+        .warning { background: rgba(255, 152, 0, 0.8); }
+        .bad { background: rgba(198, 40, 40, 0.8); }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 15px 0;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-primary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        .btn-success {
+            background: #2e7d32;
+            color: white;
+        }
+        
+        .history-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            backdrop-filter: blur(10px);
+        }
+        
+        .tabs {
+            display: flex;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 4px;
+            margin: 20px 0;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .report-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .summary-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .summary-value {
+            font-size: 1.6em;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        
+        .summary-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .delete-btn {
+            background: rgba(198, 40, 40, 0.8);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        
+        .tip {
+            font-size: 0.8em;
+            opacity: 0.7;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        @supports (-webkit-touch-callout: none) {
+            body {
+                padding-bottom: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚛 Calculadora Camioneros</h1>
+            <div class="subtitle">Por camioneros, para camioneros</div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('calculator')">Calculadora</div>
+            <div class="tab" onclick="switchTab('history')">Historial</div>
+            <div class="tab" onclick="switchTab('reports')">Reportes</div>
+        </div>
+        
+        <div id="calculator-tab" class="tab-content active">
+            <div class="section-title">Distancia del Viaje</div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Millas del viaje</span>
+                    <span id="millasVal" class="value-display">1000</span>
+                </div>
+                <input type="range" id="millas" min="50" max="3000" value="1000" step="50" oninput="updateValues()">
+                <div class="tip">Distancia total del viaje en millas</div>
+            </div>
+            
+            <div class="quick-buttons">
+                <div class="quick-btn" onclick="setDistance(250)">250 mi</div>
+                <div class="quick-btn" onclick="setDistance(500)">500 mi</div>
+                <div class="quick-btn" onclick="setDistance(1000)">1000 mi</div>
+                <div class="quick-btn" onclick="setDistance(1500)">1500 mi</div>
+                <div class="quick-btn" onclick="setDistance(2000)">2000 mi</div>
+                <div class="quick-btn" onclick="setDistance(2500)">2500 mi</div>
+            </div>
+            
+            <div class="section-title">Detalles del Viaje</div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Precio por milla ($)</span>
+                    <span id="ppmVal" class="value-display">2.50</span>
+                </div>
+                <input type="range" id="ppm" min="0.5" max="10" value="2.5" step="0.1" oninput="updateValues()">
+                <div class="tip">Tarifa que te pagan por cada milla</div>
+            </div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Días de viaje</span>
+                    <span id="daysVal" class="value-display">3</span>
+                </div>
+                <input type="range" id="days" min="1" max="14" value="3" step="1" oninput="updateValues()">
+                <div class="tip">Duración total del viaje</div>
+            </div>
+            
+            <div class="section-title">Gastos de Combustible</div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Precio combustible/galón ($)</span>
+                    <span id="fuelPriceVal" class="value-display">4.00</span>
+                </div>
+                <input type="range" id="fuelPrice" min="2" max="10" value="4" step="0.1" oninput="updateValues()">
+                <div class="tip">Costo promedio del diésel por galón</div>
+            </div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Rendimiento (millas/galón)</span>
+                    <span id="mpgVal" class="value-display">6.0</span>
+                </div>
+                <input type="range" id="mpg" min="3" max="12" value="6" step="0.1" oninput="updateValues()">
+                <div class="tip">Eficiencia de combustible de tu camión (MPG)</div>
+            </div>
+            
+            <div class="section-title">Gastos de Viaje</div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Peajes estimados ($)</span>
+                    <span id="tollVal" class="value-display">50</span>
+                </div>
+                <input type="range" id="toll" min="0" max="500" value="50" step="5" oninput="updateValues()">
+                <div class="tip">Costo total de peajes en el viaje</div>
+            </div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Comida/alojamiento ($/día)</span>
+                    <span id="foodLodgingVal" class="value-display">50</span>
+                </div>
+                <input type="range" id="foodLodging" min="0" max="300" value="50" step="5" oninput="updateValues()">
+                <div class="tip">Gastos diarios de comida y alojamiento</div>
+            </div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Horas de carga/descarga</span>
+                    <span id="loadingVal" class="value-display">4</span>
+                </div>
+                <input type="range" id="loading" min="0" max="24" value="4" step="1" oninput="updateValues()">
+                <div class="tip">Tiempo no pagado de carga y descarga</div>
+            </div>
+            
+            <div class="section-title">Costos Operativos</div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Costo mantenimiento/milla ($)</span>
+                    <span id="maintenanceVal" class="value-display">0.15</span>
+                </div>
+                <input type="range" id="maintenance" min="0.05" max="0.5" value="0.15" step="0.01" oninput="updateValues()">
+                <div class="tip">Costo promedio de mantenimiento por milla (neumáticos, reparaciones)</div>
+            </div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Comisión de la empresa (%)</span>
+                    <span id="comisionVal" class="value-display">6.0%</span>
+                </div>
+                <input type="range" id="comision" min="0" max="20" value="6" step="0.5" oninput="updateValues()">
+                <div class="tip">Porcentaje que retiene la empresa por comisión</div>
+            </div>
+            
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Impuestos estimados (%)</span>
+                    <span id="taxVal" class="value-display">15.0%</span>
+                </div>
+                <input type="range" id="tax" min="0" max="30" value="15" step="0.5" oninput="updateValues()">
+                <div class="tip">Porcentaje estimado de impuestos sobre ganancias</div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="resetValues()">🔄 Reiniciar</button>
+                <button class="btn btn-success" onclick="saveTrip()">✅ Aceptar Viaje</button>
+            </div>
+            
+            <div id="results" class="result"></div>
+        </div>
+        
+        <div id="history-tab" class="tab-content">
+            <div class="section-title">Historial de Viajes</div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="clearFilter()">📅 Mostrar Todos</button>
+                <button class="btn" onclick="clearAllHistory()" style="background: rgba(198, 40, 40, 0.8);">🗑️ Limpiar Todo</button>
+            </div>
+            
+            <div id="historyList"></div>
+        </div>
+        
+        <div id="reports-tab" class="tab-content">
+            <div class="section-title">Reportes de Viajes</div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="generateReport('week')">📊 Esta Semana</button>
+                <button class="btn btn-primary" onclick="generateReport('month')">📈 Este Mes</button>
+                <button class="btn btn-primary" onclick="generateReport('all')">📋 Todo</button>
+            </div>
+            
+            <div id="reportResults"></div>
+        </div>
+    </div>
+
+    <script>
+        let tripHistory = JSON.parse(localStorage.getItem('tripHistory')) || [];
+        let currentTrip = {};
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+            if (tabName === 'history') displayHistory();
+            if (tabName === 'reports') generateReport('week');
+        }
+        
+        function setDistance(miles) {
+            document.getElementById('millas').value = miles;
+            document.getElementById('millasVal').textContent = miles;
+            updateValues();
+        }
+        
+        function updateValues() {
+            const millas = parseFloat(document.getElementById("millas").value);
+            const ppm = parseFloat(document.getElementById("ppm").value);
+            const fuelPrice = parseFloat(document.getElementById("fuelPrice").value);
+            const mpg = parseFloat(document.getElementById("mpg").value);
+            const days = parseFloat(document.getElementById("days").value);
+            const toll = parseFloat(document.getElementById("toll").value);
+            const foodLodging = parseFloat(document.getElementById("foodLodging").value);
+            const loadingHours = parseFloat(document.getElementById("loading").value);
+            const maintenance = parseFloat(document.getElementById("maintenance").value);
+            const comisionPct = parseFloat(document.getElementById("comision").value) / 100;
+            const taxPct = parseFloat(document.getElementById("tax").value) / 100;
+            
+            document.getElementById("millasVal").innerText = millas;
+            document.getElementById("ppmVal").innerText = ppm.toFixed(2);
+            document.getElementById("fuelPriceVal").innerText = fuelPrice.toFixed(2);
+            document.getElementById("mpgVal").innerText = mpg.toFixed(1);
+            document.getElementById("daysVal").innerText = days;
+            document.getElementById("tollVal").innerText = toll.toFixed(0);
+            document.getElementById("foodLodgingVal").innerText = foodLodging.toFixed(0);
+            document.getElementById("loadingVal").innerText = loadingHours.toFixed(0);
+            document.getElementById("maintenanceVal").innerText = maintenance.toFixed(2);
+            document.getElementById("comisionVal").innerText = (comisionPct * 100).toFixed(1) + '%';
+            document.getElementById("taxVal").innerText = (taxPct * 100).toFixed(1) + '%';
+            
+            const ingreso = millas * ppm;
+            const combustible = (millas / mpg) * fuelPrice;
+            const mantenimiento = millas * maintenance;
+            const comidaAlojamiento = foodLodging * days;
+            const comision = ingreso * comisionPct;
+            
+            const gastos = combustible + mantenimiento + comidaAlojamiento + comision + toll;
+            const netoAntesImpuestos = ingreso - gastos;
+            const impuestos = netoAntesImpuestos > 0 ? netoAntesImpuestos * taxPct : 0;
+            const neto = netoAntesImpuestos - impuestos;
+            
+            const horasConduccion = millas / 50;
+            const horasTotales = horasConduccion + loadingHours;
+            const pagoPorHora = neto / horasTotales;
+            
+            const tarifaHoraMinima = 25;
+            const ingresosMinimos = tarifaHoraMinima * horasTotales;
+            const precioMinimoPorMilla = (gastos + ingresosMinimos + (ingresosMinimos * taxPct)) / millas;
+            
+            let resultadoClase = "bad";
+            let recomendacion = "❌ NO TE CONVIENE - Pide más dinero o rechaza el viaje";
+            
+            if (neto > 0 && pagoPorHora >= 30) {
+                resultadoClase = "good";
+                recomendacion = "✅ EXCELENTE VIAJE - Muy rentable";
+            } else if (neto > 0 && pagoPorHora >= 25) {
+                resultadoClase = "good";
+                recomendacion = "✅ BUEN VIAJE - Es rentable";
+            } else if (neto > 0 && pagoPorHora >= 18) {
+                resultadoClase = "warning";
+                recomendacion = "⚠️ ACEPTABLE - Podrías conseguir mejor tarifa";
+            }
+            
+            currentTrip = {
+                millas, ppm, fuelPrice, mpg, days, toll, foodLodging, 
+                loadingHours, maintenance, comisionPct, taxPct,
+                ingreso, combustible, mantenimiento, comidaAlojamiento,
+                comision, gastos, netoAntesImpuestos, impuestos, neto,
+                horasConduccion, horasTotales, pagoPorHora, precioMinimoPorMilla,
+                fecha: new Date().toLocaleDateString('es-ES'),
+                timestamp: new Date().getTime()
+            };
+            
+            const results = document.getElementById("results");
+            results.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px; font-weight: bold;">
+                    ${recomendacion}
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Ingreso Total</div>
+                        <div class="stat-value">$${ingreso.toFixed(0)}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Gastos Totales</div>
+                        <div class="stat-value">$${gastos.toFixed(0)}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Ganancia Neta</div>
+                        <div class="stat-value">$${neto.toFixed(0)}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Por Hora</div>
+                        <div class="stat-value">$${pagoPorHora.toFixed(0)}</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; font-size: 0.9em;">
+                    <div><strong>Combustible:</strong> $${combustible.toFixed(0)}</div>
+                    <div><strong>Mantenimiento:</strong> $${mantenimiento.toFixed(0)}</div>
+                    <div><strong>Comida/Alojamiento:</strong> $${comidaAlojamiento.toFixed(0)}</div>
+                    <div><strong>Comisión (${(comisionPct*100).toFixed(1)}%):</strong> $${comision.toFixed(0)}</div>
+                    <div><strong>Peajes:</strong> $${toll.toFixed(0)}</div>
+                    <div><strong>Impuestos (${(taxPct*100).toFixed(1)}%):</strong> $${impuestos.toFixed(0)}</div>
+                </div>
+                <div style="margin-top: 15px; text-align: center; font-size: 0.9em;">
+                    <strong>${millas} millas</strong> en <strong>${days} días</strong> | 
+                    <strong>${horasTotales.toFixed(0)} horas</strong> totales
+                </div>
+                <div style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 8px; text-align: center;">
+                    <strong>Recomendación:</strong> Para ganar al menos $${tarifaHoraMinima}/h,<br>
+                    deberías pedir <strong>$${precioMinimoPorMilla.toFixed(2)} por milla</strong>
+                </div>
+            `;
+            results.className = "result " + resultadoClase;
+        }
+        
+        function saveTrip() {
+            if (Object.keys(currentTrip).length === 0) {
+                alert("Primero calcula un viaje antes de guardar");
+                return;
+            }
+            tripHistory.push(currentTrip);
+            localStorage.setItem('tripHistory', JSON.stringify(tripHistory));
+            alert("✅ Viaje guardado en el historial");
+            displayHistory();
+        }
+        
+        function displayHistory() {
+            const historyList = document.getElementById('historyList');
+            if (tripHistory.length === 0) {
+                historyList.innerHTML = '<div class="result">No hay viajes en el historial todavía.</div>';
+                return;
+            }
+            const sortedHistory = [...tripHistory].sort((a, b) => b.timestamp - a.timestamp);
+            let html = '';
+            sortedHistory.forEach((trip, index) => {
+                html += `
+                    <div class="history-item">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <strong>${trip.fecha}</strong>
+                            <span>${trip.millas} millas</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 10px;">
+                            <span>Ingreso: $${trip.ingreso.toFixed(0)}</span>
+                            <span>Ganancia: $${trip.neto.toFixed(0)}</span>
+                        </div>
+                        <div style="text-align: center;">
+                            <strong>$${trip.pagoPorHora.toFixed(0)}/hora</strong>
+                        </div>
+                        <button class="delete-btn" onclick="deleteTrip(${index})">Eliminar</button>
+                    </div>
+                `;
+            });
+            historyList.innerHTML = html;
+        }
+        
+        function deleteTrip(index) {
+            if (confirm("¿Eliminar este viaje del historial?")) {
+                tripHistory.splice(index, 1);
+                localStorage.setItem('tripHistory', JSON.stringify(tripHistory));
+                displayHistory();
+            }
+        }
+        
+        function clearFilter() { displayHistory(); }
+        
+        function clearAllHistory() {
+            if (confirm("¿Eliminar TODO el historial? Esta acción no se puede deshacer.")) {
+                tripHistory = [];
+                localStorage.setItem('tripHistory', JSON.stringify(tripHistory));
+                displayHistory();
+            }
+        }
+        
+        function generateReport(period) {
+            const now = new Date();
+            let filteredTrips = [...tripHistory];
+            if (period === 'week') {
+                const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                filteredTrips = tripHistory.filter(trip => new Date(trip.timestamp) >= oneWeekAgo);
+            } else if (period === 'month') {
+                const oneMonthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+                filteredTrips = tripHistory.filter(trip => new Date(trip.timestamp) >= oneMonthAgo);
+            }
+            const reportResults = document.getElementById('reportResults');
+            if (filteredTrips.length === 0) {
+                reportResults.innerHTML = '<div class="result">No hay viajes en este período.</div>';
+                return;
+            }
+            const totalViajes = filteredTrips.length;
+            const totalMillas = filteredTrips.reduce((sum, trip) => sum + trip.millas, 0);
+            const totalIngresos = filteredTrips.reduce((sum, trip) => sum + trip.ingreso, 0);
+            const totalGanancias = filteredTrips.reduce((sum, trip) => sum + trip.neto, 0);
+            const totalCombustible = filteredTrips.reduce((sum, trip) => sum + trip.combustible, 0);
+            const totalMantenimiento = filteredTrips.reduce((sum, trip) => sum + trip.mantenimiento, 0);
+            const totalComida = filteredTrips.reduce((sum, trip) => sum + trip.comidaAlojamiento, 0);
+            const totalComision = filteredTrips.reduce((sum, trip) => sum + trip.comision, 0);
+            const totalPeajes = filteredTrips.reduce((sum, trip) => sum + trip.toll, 0);
+            const totalHoras = filteredTrips.reduce((sum, trip) => sum + trip.horasTotales, 0);
+            const promedioPorHora = totalGanancias / totalHoras;
+            const promedioPorMilla = totalGanancias / totalMillas;
+            const promedioPorViaje = totalGanancias / totalViajes;
+            reportResults.innerHTML = `
+                <div class="result">
+                    <div style="text-align: center; margin-bottom: 20px; font-weight: bold;">
+                        Reporte ${period === 'week' ? 'Semanal' : period === 'month' ? 'Mensual' : 'Completo'}
+                    </div>
+                    <div class="report-summary">
+                        <div class="summary-card">
+                            <div class="summary-value">${totalViajes}</div>
+                            <div class="summary-label">Viajes</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-value">${totalMillas}</div>
+                            <div class="summary-label">Millas</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-value">$${totalIngresos.toFixed(0)}</div>
+                            <div class="summary-label">Ingresos</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-value">$${totalGanancias.toFixed(0)}</div>
+                            <div class="summary-label">Ganancia</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <div class="section-title">Desglose de Gastos</div>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px;">
+                            <div><strong>Combustible:</strong> $${totalCombustible.toFixed(0)}</div>
+                            <div><strong>Mantenimiento:</strong> $${totalMantenimiento.toFixed(0)}</div>
+                            <div><strong>Comida/Alojamiento:</strong> $${totalComida.toFixed(0)}</div>
+                            <div><strong>Comisiones:</strong> $${totalComision.toFixed(0)}</div>
+                            <div><strong>Peajes:</strong> $${totalPeajes.toFixed(0)}</div>
+                            <div><strong>Horas totales:</strong> ${totalHoras.toFixed(0)}</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                        <div class="section-title">Resumen de Rentabilidad</div>
+                        <div style="margin-top: 10px;">
+                            <div><strong>Ganancia promedio por hora:</strong> $${promedioPorHora.toFixed(2)}</div>
+                            <div><strong>Ganancia promedio por milla:</strong> $${promedioPorMilla.toFixed(2)}</div>
+                            <div><strong>Ganancia promedio por viaje:</strong> $${promedioPorViaje.toFixed(2)}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function resetValues() {
+            document.getElementById('millas').value = 1000;
+            document.getElementById('ppm').value = 2.5;
+            document.getElementById('fuelPrice').value = 4;
+            document.getElementById('mpg').value = 6;
+            document.getElementById('days').value = 3;
+            document.getElementById('toll').value = 50;
+            document.getElementById('foodLodging').value = 50;
+            document.getElementById('loading').value = 4;
+            document.getElementById('maintenance').value = 0.15;
+            document.getElementById('comision').value = 6;
+            document.getElementById('tax').value = 15;
+            updateValues();
+        }
+        
+        updateValues();
+        displayHistory();
+        
+        document.addEventListener('touchstart', function(event) {
+            if (event.touches.length > 1) event.preventDefault();
+        });
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) event.preventDefault();
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
